@@ -14,7 +14,7 @@ tar -xzf rabbitcdhit-linux-x86_64.tar.gz
 ./rabbitcdhit/bin/rabbitcdhit -i rabbitcdhit/examples/proteins.fa -o result
 ```
 
-The example groups seven proteins into three clusters. `result.txt` contains the three representative sequences, and `result.clstr` lists the members of each cluster. Replace `rabbitcdhit/examples/proteins.fa` with your own FASTA file to cluster your data.
+Replace `rabbitcdhit/examples/proteins.fa` with your own FASTA file. The command writes representative sequences to `result.txt` and cluster membership to `result.clstr`.
 
 The packaged launcher selects MPI ranks and threads per rank at run time. Use `-NT 32`, for example, to give clustering a total budget of 32 threads on the node. For multi-node runs, build from source with your cluster's MPI and follow the [manual workflow](#4-manual-workflow).
 
