@@ -93,6 +93,13 @@ make clean
 
 ## (3) Single-node quick start
 
+For a complete example with bundled input sequences and expected clusters, see
+the [small protein clustering example](examples/README.md). After building, run:
+
+```bash
+bash examples/run.sh
+```
+
 For single-node runs, use the provided `run_single.sh` script to complete both stages in one command:
 
 ```bash
