@@ -4399,35 +4399,26 @@ struct PartitionInfo {
 
 // Used for finding the boundaries of clusters in the sorted result.
 std::vector<size_t> FindClusterBoundaries(const std::vector<MasterSeqInfo> &all_infos, int num_partitions) {
-    std::vector<size_t> boundaries;
-    boundaries.reserve(num_partitions + 1);
-    boundaries.push_back(0);
-    if (all_infos.empty() || num_partitions <= 0) {
-        boundaries.push_back(all_infos.size());
-        return boundaries;
-    }
-    size_t total_size = all_infos.size();
-    size_t target_chunk_size = total_size / num_partitions;
-    for (int p = 1; p < num_partitions; p++) {
-        size_t ideal_pos = p * target_chunk_size;
+    std::vector<size_t> boundaries{0};
+    if (all_infos.empty()) return boundaries;
 
-        // Search boundary of ideal pos + half of target chunk size
-        size_t search_start = ideal_pos;
-        size_t search_end = min(ideal_pos + target_chunk_size / 2, total_size);
+    const size_t count = all_infos.size();
+    const size_t partitions = num_partitions > 0 ? num_partitions : 1;
+    const size_t stride = 1 + (count - 1) / partitions;
+    for (size_t target = stride; target < count; target += stride) {
+        if (target <= boundaries.back()) continue;
 
-        bool found = false;
-        for (size_t i = search_start; i < search_end; ++i) {
-            if (all_infos[i].cluster_id != all_infos[i - 1].cluster_id) {
-                boundaries.push_back(i);
-                found = true;
-                break;
-            }
-        }
-        if (!found) {
-            boundaries.push_back(search_end);
-        }
+        // Each writer starts a header and numbers members from zero. Move the
+        // split past the entire cluster to the left of the proposed boundary.
+        auto next = std::upper_bound(all_infos.begin() + target, all_infos.end(),
+                                     all_infos[target - 1].cluster_id,
+                                     [](uint32_t id, const MasterSeqInfo &member) {
+                                         return id < member.cluster_id;
+                                     });
+        if (next == all_infos.end()) break;
+        boundaries.push_back(next - all_infos.begin());
     }
-    boundaries.push_back(total_size);
+    boundaries.push_back(count);
     return boundaries;
 }
 
