@@ -2,9 +2,25 @@
 
 RabbitCD-HIT is a scalable greedy incremental clustering tool designed for massive protein sequences. It supports running on distributed clusters to efficiently process massive protein sequence datasets. RabbitCD-HIT combines inter-node MPI parallelism with intra-node multithreading to achieve superior speed and scalability while maintaining full compatibility with the CD-HIT output format.
 
+## Download and run on Linux
+
+For single-node runs on Linux x86-64 with glibc 2.28 or newer, download the [general binary](https://github.com/RabbitBio/RabbitCDHIT/releases/download/v0.1.0/rabbitcdhit-linux-x86_64.tar.gz) or the [AVX-512 build](https://github.com/RabbitBio/RabbitCDHIT/releases/download/v0.1.0/rabbitcdhit-linux-x86_64-avx512.tar.gz). Both include the MPI launcher and runtime libraries. See the [v0.1.0 release notes](https://github.com/RabbitBio/RabbitCDHIT/releases/tag/v0.1.0) for CPU requirements and [SHA256SUMS](https://github.com/RabbitBio/RabbitCDHIT/releases/download/v0.1.0/SHA256SUMS) to verify the download.
+
+To try the general build with the bundled example, run:
+
+```bash
+curl -fLO https://github.com/RabbitBio/RabbitCDHIT/releases/download/v0.1.0/rabbitcdhit-linux-x86_64.tar.gz
+tar -xzf rabbitcdhit-linux-x86_64.tar.gz
+./rabbitcdhit/bin/rabbitcdhit -i rabbitcdhit/examples/proteins.fa -o result
+```
+
+The example groups seven proteins into three clusters. `result.txt` contains the three representative sequences, and `result.clstr` lists the members of each cluster. Replace `rabbitcdhit/examples/proteins.fa` with your own FASTA file to cluster your data.
+
+The packaged launcher selects MPI ranks and threads per rank at run time. Use `-NT 32`, for example, to give clustering a total budget of 32 threads on the node. For multi-node runs, build from source with your cluster's MPI and follow the [manual workflow](#4-manual-workflow).
+
 ## (1) Dependencies
 
-RabbitCD-HIT requires an MPI implementation for distributed parallel execution.
+Building RabbitCD-HIT from source requires an MPI implementation.
 
 ### Required dependency
 
@@ -106,7 +122,7 @@ For single-node runs, use the provided `run_single.sh` script to complete both s
 bash run_single.sh -i DB.fa -o result
 ```
 
-The script automatically detects the machine's CPU topology (`nproc`, `lscpu`) and sets `-NT` (total cores) and `-T` (cores per NUMA node) accordingly; both can also be specified manually. It also reads `info.json` produced by the preprocess stage and passes the correct `-np` and `-T` to `cdhit-mpi`.
+The source script uses `nproc` for the total thread budget and `lscpu` to choose the preprocessing thread count. You can override the preprocessing thread count with `-T`. The script reads `info.json` from preprocessing and passes the resulting MPI rank and thread counts to `cdhit-mpi`.
 
 ### Options
 
