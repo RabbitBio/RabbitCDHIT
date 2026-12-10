@@ -1296,7 +1296,7 @@ int rotation_band_align_AVX512(char iseq1[], char iseq2[], int len1, int len2, S
                 y = y - 1;
                 break;
             case DP_BACK_LEFT_TOP:
-                if (alninfo && true) {
+                if (alninfo && options.global_identity) {
                     if (i == 1 || j == 1) {
                         gbegin1 = i - 1;
                         gbegin2 = j - 1;
@@ -1344,7 +1344,7 @@ int rotation_band_align_AVX512(char iseq1[], char iseq2[], int len1, int len2, S
         back = back_mat[y - kmin][(x - L + 1) >> 1];
     }
 
-    iden_no = true ? count3 : count - count2;
+    iden_no = options.global_identity ? count3 : count - count2;
     alnln = posmin - posmax + 1 - masked;
     dist = dcount / (float) dlen;
 
@@ -1364,7 +1364,7 @@ int rotation_band_align_AVX512(char iseq1[], char iseq2[], int len1, int len2, S
         alninfo[2] = begin2;
         alninfo[3] = end2;
         alninfo[4] = masked;
-        if (true) {
+        if (options.global_identity) {
             alninfo[0] = gbegin1;
             alninfo[1] = gend1;
             alninfo[2] = gbegin2;
